@@ -11,7 +11,7 @@ All surfaces, borders, radii, and type ramps are lifted from CopilotKit's V2
 design system: `@copilotkit/react-core/src/v2/styles/globals.css` plus the chat
 components (`CopilotModalHeader`, `CopilotChatSuggestionPill`,
 `CopilotChatInput`, `CopilotSidebarView`). The tokens are mirrored verbatim into
-`src/app/globals.css`:
+`src/styles.css`:
 
 | Token                                  | Value (V2 light)                | Role in the panel                                                                                                                       |
 | -------------------------------------- | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
@@ -29,7 +29,7 @@ components (`CopilotModalHeader`, `CopilotChatSuggestionPill`,
 ## Forced light
 
 This example's `CopilotSidebar` is always light regardless of OS color scheme. The
-panel must match it, so `src/app/globals.css` re-pins `--foreground` and
+panel must match it, so `src/styles.css` re-pins `--foreground` and
 `--background` to the V2 light values on `.threadsLayout` (the layout wrapper)
 and on `body > [role="presentation"]` (the confirm dialog renders in a portal on
 `<body>`). The dark-mode `@media (prefers-color-scheme: dark)` block only flips

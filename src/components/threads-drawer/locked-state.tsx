@@ -1,21 +1,15 @@
-"use client";
-
 import * as React from "react";
 import { Lock } from "lucide-react";
 import styles from "./threads-drawer.module.css";
 
 export function ThreadsPanelGate({ children }: { children: React.ReactNode }) {
-  // The Threads drawer reads a client-only external store (useThreads /
-  // useSyncExternalStore) with no server snapshot, so it must not render during
-  // SSR/prerender — Next would fail to prerender "/". Defer to client mount.
+  const threadsEnabled =
+    import.meta.env.VITE_COPILOTKIT_THREADS_ENABLED === "true";
   const [mounted, setMounted] = React.useState(false);
   React.useEffect(() => setMounted(true), []);
 
-  if (process.env.NEXT_PUBLIC_COPILOTKIT_THREADS_ENABLED === "true") {
+  if (threadsEnabled) {
     if (!mounted) {
-      // SSR / first-paint placeholder: matches the open drawer's footprint +
-      // surface (and collapses to nothing on mobile) so the panel doesn't flash
-      // a bare-background column or shift the content when the drawer mounts.
       return <div className={styles.drawerPlaceholder} aria-hidden />;
     }
     return <>{children}</>;

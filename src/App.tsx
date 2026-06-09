@@ -1,28 +1,25 @@
-"use client";
-
-import { ProverbsCard } from "@/components/proverbs";
-import { WeatherCard } from "@/components/weather";
-import { MoonCard } from "@/components/moon";
 import {
+  CopilotChatConfigurationProvider,
+  CopilotSidebar,
   useAgent,
   useFrontendTool,
   useHumanInTheLoop,
-  CopilotSidebar,
-  CopilotChatConfigurationProvider,
 } from "@copilotkit/react-core/v2";
 import { useEffect, useState } from "react";
 import { z } from "zod";
-import { AgentState } from "@/lib/types";
 
+import { MoonCard } from "@/components/moon";
+import { ProverbsCard } from "@/components/proverbs";
 import { ThreadsDrawer } from "@/components/threads-drawer";
 import { ThreadsPanelGate } from "@/components/threads-drawer/locked-state";
 import styles from "@/components/threads-drawer/threads-drawer.module.css";
+import { WeatherCard } from "@/components/weather";
+import { AgentState } from "@/lib/types";
 
-export default function CopilotKitPage() {
+export function App() {
   const [themeColor, setThemeColor] = useState("#6366f1");
   const [threadId, setThreadId] = useState<string | undefined>(undefined);
 
-  // 🪁 Frontend Actions: https://docs.copilotkit.ai/microsoft-agent-framework/frontend-actions
   useFrontendTool({
     name: "setThemeColor",
     description: "Set the theme color of the application",
@@ -39,8 +36,6 @@ export default function CopilotKitPage() {
 
   return (
     <div className={`${styles.layout} threadsLayout`}>
-      {/* In-flow threads drawer on the LEFT, themed light in globals.css to
-          match the CopilotSidebar chat aesthetic. */}
       <ThreadsPanelGate>
         <ThreadsDrawer
           agentId="default"
@@ -49,12 +44,6 @@ export default function CopilotKitPage() {
         />
       </ThreadsPanelGate>
       <div className={styles.mainPanel}>
-        {/*
-          Share the active threadId with the chat + demo content via one
-          CopilotChatConfigurationProvider. `useAgent()` falls back to the
-          provider's threadId when called without an explicit one, so selecting
-          a thread in the drawer drives the same per-thread agent clone.
-        */}
         <CopilotChatConfigurationProvider agentId="default" threadId={threadId}>
           <main
             style={
@@ -69,7 +58,7 @@ export default function CopilotKitPage() {
               labels={{
                 modalHeaderTitle: "Popup Assistant",
                 welcomeMessageText:
-                  "👋 Hi, there! You're chatting with an agent.",
+                  "Hi, there! You're chatting with an agent.",
               }}
             />
           </main>
@@ -80,13 +69,10 @@ export default function CopilotKitPage() {
 }
 
 function YourMainContent({ themeColor }: { themeColor: string }) {
-  // 🪁 Shared State: https://docs.copilotkit.ai/microsoft-agent-framework/shared-state
-  // V2: useAgent returns the agent; read agent.state and write via agent.setState.
   const { agent } = useAgent({ agentId: "default" });
   const state = (agent.state as AgentState | undefined) ?? { proverbs: [] };
   const setState = (next: AgentState) => agent.setState(next);
 
-  // Seed an initial proverb once (the V2 agent starts with empty state).
   useEffect(() => {
     if ((agent.state as AgentState | undefined)?.proverbs === undefined) {
       agent.setState({
@@ -97,7 +83,6 @@ function YourMainContent({ themeColor }: { themeColor: string }) {
     }
   }, [agent]);
 
-  //🪁 Generative UI: https://docs.copilotkit.ai/microsoft-agent-framework/generative-ui
   useFrontendTool(
     {
       name: "get_weather",
@@ -113,7 +98,6 @@ function YourMainContent({ themeColor }: { themeColor: string }) {
     [themeColor],
   );
 
-  // 🪁 Human In the Loop: https://docs.copilotkit.ai/microsoft-agent-framework/human-in-the-loop/frontend-tool-based
   useHumanInTheLoop(
     {
       name: "go_to_moon",

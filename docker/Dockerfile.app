@@ -1,28 +1,16 @@
-# Dockerfile for the MS Agent Framework Next.js frontend.
-# Builds standalone Next.js output from the root-level frontend.
+# Dockerfile for the MS Agent Framework Hono + Vite app.
 FROM node:20-slim AS builder
 
 WORKDIR /app
 
 # Copy package files and install
-COPY package.json pnpm-lock.yaml* ./
-RUN npm install --ignore-scripts
+COPY package.json package-lock.json ./
+RUN npm ci --ignore-scripts
 
 # Copy source code
 COPY src/ ./src/
 COPY public/ ./public/
-COPY next.config.ts tsconfig.json postcss.config.mjs ./
-COPY next-env.d.ts ./
-
-# Add standalone output mode for Docker
-RUN node -e "\
-  const fs = require('fs'); \
-  const f = 'next.config.ts'; \
-  let c = fs.readFileSync(f, 'utf8'); \
-  if (!c.includes('standalone')) { \
-    c = c.replace('serverExternalPackages:', \"output: 'standalone',\\n  serverExternalPackages:\"); \
-    fs.writeFileSync(f, c); \
-  }"
+COPY index.html tsconfig.json tsconfig.server.json vite.config.ts postcss.config.mjs ./
 
 # Build
 RUN npm run build
@@ -36,10 +24,11 @@ ENV NODE_ENV=production
 ENV PORT=3000
 ENV HOSTNAME=0.0.0.0
 
-COPY --from=builder /app/.next/standalone ./
-COPY --from=builder /app/.next/static ./.next/static
-COPY --from=builder /app/public ./public
+COPY --from=builder /app/dist ./dist
+COPY --from=builder /app/dist-server ./dist-server
+COPY --from=builder /app/node_modules ./node_modules
+COPY --from=builder /app/package.json ./
 
 EXPOSE 3000
 
-CMD ["node", "server.js"]
+CMD ["node", "dist-server/server.js"]
