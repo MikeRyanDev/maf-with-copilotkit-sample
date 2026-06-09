@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Http.Json;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Options;
 using OpenAI;
+using System.ClientModel;
 using System.ComponentModel;
 using System.Text.Json.Serialization;
 
@@ -50,36 +51,39 @@ public class ProverbsAgentFactory
         _logger = loggerFactory.CreateLogger<ProverbsAgentFactory>();
         _jsonSerializerOptions = jsonSerializerOptions;
 
-        // Get the GitHub token from configuration
-        var githubToken = _configuration["GitHubToken"]
+        var openAiApiKey = _configuration["OPENAI_API_KEY"]
+            ?? _configuration["OpenAIApiKey"]
+            ?? _configuration["OpenAI:ApiKey"]
             ?? throw new InvalidOperationException(
-                "GitHubToken not found in configuration. " +
-                "Please set it using: dotnet user-secrets set GitHubToken \"<your-token>\" " +
-                "or get it using: gh auth token");
+                "OPENAI_API_KEY not found in configuration. " +
+                "Please set it in your environment or using: dotnet user-secrets set OpenAIApiKey \"<your-api-key>\"");
 
-        _openAiClient = new(
-            new System.ClientModel.ApiKeyCredential(githubToken),
-            new OpenAIClientOptions
-            {
-                Endpoint = new Uri(Environment.GetEnvironmentVariable("OPENAI_BASE_URL") ?? "https://models.inference.ai.azure.com")
-            });
+        var clientOptions = new OpenAIClientOptions();
+        var openAiBaseUrl = _configuration["OPENAI_BASE_URL"]
+            ?? _configuration["OpenAIBaseUrl"]
+            ?? _configuration["OpenAI:BaseUrl"];
+
+        if (!string.IsNullOrWhiteSpace(openAiBaseUrl))
+        {
+            clientOptions.Endpoint = new Uri(openAiBaseUrl);
+        }
+
+        _openAiClient = new(new ApiKeyCredential(openAiApiKey), clientOptions);
     }
 
     public AIAgent CreateProverbsAgent()
     {
-        var chatClient = _openAiClient.GetChatClient("gpt-4o-mini").AsIChatClient();
+        var chatClient = _openAiClient.GetChatClient("gpt-5.4").AsIChatClient();
 
         var chatClientAgent = new ChatClientAgent(
             chatClient,
             name: "ProverbsAgent",
-            description: @"A helpful assistant that helps manage and discuss proverbs.
-            You have tools available to add, set, or retrieve proverbs from the list.
-            When discussing proverbs, ALWAYS use the get_proverbs tool to see the current list before mentioning, updating, or discussing proverbs with the user.",
+            description: @"A helpful assistant. Be friendly, personable, and chat about anything.",
             tools: [
-                AIFunctionFactory.Create(GetProverbs, options: new() { Name = "get_proverbs", SerializerOptions = _jsonSerializerOptions }),
-                AIFunctionFactory.Create(AddProverbs, options: new() { Name = "add_proverbs", SerializerOptions = _jsonSerializerOptions }),
-                AIFunctionFactory.Create(SetProverbs, options: new() { Name = "set_proverbs", SerializerOptions = _jsonSerializerOptions }),
-                AIFunctionFactory.Create(GetWeather, options: new() { Name = "get_weather", SerializerOptions = _jsonSerializerOptions })
+                // AIFunctionFactory.Create(GetProverbs, options: new() { Name = "get_proverbs", SerializerOptions = _jsonSerializerOptions }),
+                // AIFunctionFactory.Create(AddProverbs, options: new() { Name = "add_proverbs", SerializerOptions = _jsonSerializerOptions }),
+                // AIFunctionFactory.Create(SetProverbs, options: new() { Name = "set_proverbs", SerializerOptions = _jsonSerializerOptions }),
+                // AIFunctionFactory.Create(GetWeather, options: new() { Name = "get_weather", SerializerOptions = _jsonSerializerOptions })
             ]);
 
         return new SharedStateAgent(chatClientAgent, _jsonSerializerOptions);
