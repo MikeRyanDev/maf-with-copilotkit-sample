@@ -1,6 +1,6 @@
 # CopilotKit <> Microsoft Agent Framework Starter
 
-This starter pairs a minimal [Hono](https://hono.dev/) backend with a Vite React frontend and a C# Microsoft Agent Framework agent. It demonstrates AG-UI protocol features including shared state, generative UI, human-in-the-loop workflows, frontend actions, and CopilotKit Intelligence threads.
+This starter pairs a minimal [Hono](https://hono.dev/) backend with a Vite React frontend and a C# Microsoft Agent Framework agent. It demonstrates AG-UI protocol features including generative UI, human-in-the-loop workflows, frontend actions, and CopilotKit Intelligence threads.
 
 ## Prerequisites
 

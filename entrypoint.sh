@@ -3,7 +3,7 @@ set -e
 
 # Start .NET agent on port 8000
 cd /app/agent
-ASPNETCORE_URLS="http://0.0.0.0:8000" ./ProverbsAgent &
+ASPNETCORE_URLS="http://0.0.0.0:8000" ./DemoAgent &
 AGENT_PID=$!
 cd /app
 

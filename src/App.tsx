@@ -1,20 +1,18 @@
 import {
+  CopilotChat,
   CopilotChatConfigurationProvider,
   CopilotSidebar,
-  useAgent,
   useFrontendTool,
   useHumanInTheLoop,
 } from "@copilotkit/react-core/v2";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { z } from "zod";
 
 import { MoonCard } from "@/components/moon";
-import { ProverbsCard } from "@/components/proverbs";
 import { ThreadsDrawer } from "@/components/threads-drawer";
 import { ThreadsPanelGate } from "@/components/threads-drawer/locked-state";
 import styles from "@/components/threads-drawer/threads-drawer.module.css";
 import { WeatherCard } from "@/components/weather";
-import { AgentState } from "@/lib/types";
 
 export function App() {
   const [themeColor, setThemeColor] = useState("#6366f1");
@@ -45,23 +43,7 @@ export function App() {
       </ThreadsPanelGate>
       <div className={styles.mainPanel}>
         <CopilotChatConfigurationProvider agentId="default" threadId={threadId}>
-          <main
-            style={
-              {
-                "--copilot-kit-primary-color": themeColor,
-              } as React.CSSProperties
-            }
-          >
-            <YourMainContent themeColor={themeColor} />
-            <CopilotSidebar
-              defaultOpen={true}
-              labels={{
-                modalHeaderTitle: "Popup Assistant",
-                welcomeMessageText:
-                  "Hi, there! You're chatting with an agent.",
-              }}
-            />
-          </main>
+          <CopilotChat />
         </CopilotChatConfigurationProvider>
       </div>
     </div>
@@ -69,20 +51,6 @@ export function App() {
 }
 
 function YourMainContent({ themeColor }: { themeColor: string }) {
-  const { agent } = useAgent({ agentId: "default" });
-  const state = (agent.state as AgentState | undefined) ?? { proverbs: [] };
-  const setState = (next: AgentState) => agent.setState(next);
-
-  useEffect(() => {
-    if ((agent.state as AgentState | undefined)?.proverbs === undefined) {
-      agent.setState({
-        proverbs: [
-          "CopilotKit may be new, but it's the best thing since sliced bread.",
-        ],
-      });
-    }
-  }, [agent]);
-
   useFrontendTool(
     {
       name: "get_weather",
@@ -114,9 +82,14 @@ function YourMainContent({ themeColor }: { themeColor: string }) {
   return (
     <div
       style={{ backgroundColor: themeColor }}
-      className="h-screen flex justify-center items-center flex-col transition-colors duration-300"
+      className="h-screen flex justify-center items-center flex-col gap-4 transition-colors duration-300"
     >
-      <ProverbsCard state={state} setState={setState} />
+      <div className="bg-white/20 backdrop-blur-md p-8 rounded-2xl shadow-xl max-w-2xl w-full text-center">
+        <h1 className="text-4xl font-bold text-white mb-3">Agent Demo</h1>
+        <p className="text-gray-100">
+          The assistant is ready in the chat panel.
+        </p>
+      </div>
     </div>
   );
 }

@@ -4,6 +4,6 @@
 cd "$(dirname "$0")/../agent" || exit 1
 
 # Run the C# agent
-echo "🚀 Starting C# Proverbs Agent on http://localhost:8000..."
+echo "Starting C# demo agent on http://localhost:8000..."
 echo ""
 dotnet run --launch-profile http
